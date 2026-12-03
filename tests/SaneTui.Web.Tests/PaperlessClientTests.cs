@@ -156,9 +156,20 @@ public class PaperlessClientTests
 
 		var body = stub.Requests.Single().Body!;
 
-		foreach (var field in new[] { "title", "created", "correspondent", "document_type" }) {
+		foreach (var field in new[] { "title", "created", "correspondent", "document_type", "tags" }) {
 			await Assert.That(body).DoesNotContain($"name={field}");
 		}
+	}
+
+	[Test]
+	public async Task Upload_CarriesTheConfiguredTag()
+	{
+		var stub = new Stub(_ => Ok("\"t\""));
+		var client = new PaperlessClient(new HttpClient(stub) { BaseAddress = new Uri("http://paperless.test/") }, TimeProvider.System, tag: 12);
+
+		await client.UploadAsync(new MemoryStream([1]), "x.pdf", new PaperlessMetadata(null, null, null, null), CancellationToken.None);
+
+		await Assert.That(stub.Requests.Single().Body).Contains("name=tags\r\n\r\n12");
 	}
 
 	[Test]

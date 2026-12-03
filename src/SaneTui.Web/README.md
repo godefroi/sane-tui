@@ -52,6 +52,7 @@ Set as environment variables (or in any other .NET configuration source; the dou
 | `Paperless__Url` | Where this service reaches Paperless-ngx (3.x), such as `http://paperless.local:8000`. With the token, turns on **Send to Paperless**. |
 | `Paperless__Token` | An API token for a Paperless user that may add documents and see correspondents and document types. |
 | `Paperless__PublicUrl` | Where your browser reaches Paperless, for the link to a sent document, if that differs from `Paperless__Url`. |
+| `Paperless__Tag` | The id of a tag to put on every document sent, such as one a Paperless workflow matches on (a *Document Added* trigger can't tell who uploaded a document, but it can match a tag). The token's user needs permission to view that tag. |
 
 ## Scanned pages
 

@@ -15,6 +15,9 @@ internal sealed class PaperlessOptions
 	/// <summary>Where a person's browser reaches Paperless, for links to a document, if that differs from <see cref="Url"/> (a container often reaches it by another name).</summary>
 	public Uri? PublicUrl { get; set; }
 
+	/// <summary>The id of a tag put on every document this service sends, such as one a Paperless workflow matches to set the owner and permissions.</summary>
+	public int? Tag { get; set; }
+
 	public bool Available => Url is not null && !string.IsNullOrWhiteSpace(Token);
 
 	/// <summary>The address with a trailing slash, which relative request paths need to be added to it properly.</summary>
@@ -51,7 +54,8 @@ internal sealed class PaperlessException(string message, Exception? inner = null
 /// Paperless-ngx through its REST API. Requests ask for API version 10, so that a newer default on the server doesn't change what
 /// comes back (the task format changed at version 10).
 /// </summary>
-internal sealed class PaperlessClient(HttpClient http, TimeProvider time)
+/// <param name="tag">The tag put on every upload, if any.</param>
+internal sealed class PaperlessClient(HttpClient http, TimeProvider time, int? tag = null)
 {
 	// asks the server for this many at a time; it allows up to 100,000
 	private const int PageSize = 1000;
@@ -74,7 +78,7 @@ internal sealed class PaperlessClient(HttpClient http, TimeProvider time)
 
 		Configure(client, options.Token);
 
-		return new PaperlessClient(client, time);
+		return new PaperlessClient(client, time, options.Tag);
 	}
 
 	internal static void Configure(HttpClient client, string? token)
@@ -126,6 +130,10 @@ internal sealed class PaperlessClient(HttpClient http, TimeProvider time)
 
 		if (metadata.DocumentTypeId is { } documentType) {
 			form.Add(new StringContent(documentType.ToString()), "document_type");
+		}
+
+		if (tag is { } t) {
+			form.Add(new StringContent(t.ToString()), "tags");
 		}
 
 		using var response = await SendAsync(() => http.PostAsync("api/documents/post_document/", form, cancellationToken), "upload the document");
